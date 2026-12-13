@@ -1,0 +1,104 @@
+# Quota Steward 🧮
+
+**A hireable ASI:One agent that helps you spend cloud credits wisely** —
+sandbox cost math, free-tier comparisons, and real code execution in an
+isolated sandbox, all from one chat.
+
+Built for **Merry Shipmas** (online hackathon, Dec 2026).
+
+> "How long does $150 last on a 2 CPU / 4 GB sandbox?"
+> → "$0.00276/min ($0.166/hour). $150 buys about 906 hours at that size."
+
+## What it does
+
+| Ask | What happens |
+| --- | --- |
+| "How long does $150 last?" / "What does 90 minutes cost?" | Exact Luxor Sandbox cost math (deterministic, never LLM-invented) |
+| "Compare free tiers — where should I run this?" | Snapshot table: Luxor, Kaggle, Modal, Nebius, Freestyle, Sandscale |
+| "Run this: ` ```python … ``` `" | Opens a 1 vCPU / 2 GiB Luxor Sandbox, runs the snippet (60s cap), returns stdout/stderr/exit code, closes the sandbox |
+| Anything else about credits | LLM reasoning on Nebius Token Factory open models (ASI:One fallback) |
+
+Safety: user code **only** ever runs inside an isolated Luxor Sandbox —
+never on the agent host. Fixed small size, hard timeout, code-length cap,
+sandbox always terminated after the run. No secrets in code or logs.
+
+## Architecture
+
+```
+ASI:One chat ──Agent Chat Protocol──▶ Quota Steward (uAgents, mailbox)
+                                          │
+                    ┌─────────────────────┼──────────────────────┐
+                    ▼                     ▼                      ▼
+             core.py (pure)        llm.py                 sandbox_tool.py
+             intent parser         Nebius Token Factory   Luxor Sandbox
+             cost calculator       (open models)          1C/2G, 60s cap,
+             free-tier table       └─ ASI:One fallback    always closed
+```
+
+- `quota_steward/core.py` — pure, testable logic: pricing, parser, answers.
+- `quota_steward/llm.py` — OpenAI-compatible client (stdlib only).
+- `quota_steward/sandbox_tool.py` — Luxor execution with safety caps.
+- `agent.py` — uAgents agent + Agent Chat Protocol handler.
+
+## Three challenges, one project
+
+| Challenge | How Quota Steward satisfies it |
+| --- | --- |
+| **Fetch.ai — "Get your agent hired"** (main) | uAgents agent speaking the Agent Chat Protocol, mailbox-ready for Agentverse, discoverable and chat-able from ASI:One; keywords: quota, cloud credits, sandbox, cost |
+| **Nebius — "Run it on open models"** (Power-Up) | Reasoning runs on Nebius Token Factory open models (`api.tokenfactory.nebius.com/v1`, model env-configurable); public GitHub repo (this one) |
+| **Luxor — "Give your agent a computer"** (Power-Up) | The agent literally gets a computer: every run request provisions a real Luxor Sandbox, executes, reports, and tears it down |
+
+Graceful degradation: no Nebius key yet → ASI:One model; no LLM key at
+all → deterministic rule-based answers; no Luxor key → clear
+"not configured" message instead of a crash.
+
+## Setup
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env   # fill in keys, then export them
+export $(grep -v '^#' .env | xargs)
+python agent.py
+```
+
+Keys (all optional, agent degrades gracefully):
+
+- `LUXOR_API_KEY` — Luxor workspace key (`lx_…`) for sandbox runs
+- `NEBIUS_API_KEY` / `NEBIUS_MODEL` — Token Factory reasoning
+- `ASI1_API_KEY` / `ASI1_MODEL` — ASI:One fallback reasoning
+- `AGENTVERSE_API_KEY` + `AGENT_SEED` — mailbox mode for ASI:One discovery
+
+## Demo prompts
+
+1. `How long does $150 last on a 2 CPU / 4 GB sandbox?`
+2. `Compare free tiers — where should I run a GPU job?`
+3. ``Run this in a sandbox: ```python print(sum(range(100)))``` ``
+4. `I have $30 of Modal credits and a 2-hour T4 job — is that enough?`
+
+## Tests
+
+```bash
+pip install pytest
+python -m pytest -q
+```
+
+Covers the cost calculator (incl. the $150 ≈ 906h figure), intent
+parsing, free-tier table, and no-key fallbacks.
+
+## Screenshots
+
+<!-- TODO before submission: ASI:One chat screenshots
+     1. Agent found in ASI:One search ("quota")
+     2. Cost question + answer
+     3. Sandbox run + output
+     4. Luxor billing page showing sandbox usage -->
+
+_Placeholder — screenshots to be added after Agentverse registration._
+
+## Pricing sources
+
+Luxor Sandbox: $0.00084/vCPU-min + $0.00027/GiB-min, 5 GiB disk free,
+per-second billing (Luxor pricing, checked 2026-12-13). Free-tier figures
+are snapshots with per-row source notes in `quota_steward/core.py` —
+re-check vendor pages before committing real workloads.

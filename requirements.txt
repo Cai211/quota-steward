@@ -1,0 +1,2 @@
+uagents==0.25.5
+luxor-ai>=1.12
