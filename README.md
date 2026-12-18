@@ -14,9 +14,9 @@ Built for **Merry Shipmas** (online hackathon, Dec 2026).
 | Ask | What happens |
 | --- | --- |
 | "How long does $150 last?" / "What does 90 minutes cost?" | Exact Luxor Sandbox cost math (deterministic, never LLM-invented) |
-| "Compare free tiers — where should I run this?" | Snapshot table: Luxor, Kaggle, Modal, Nebius, Freestyle, Sandscale |
+| "Compare free tiers — where should I run this?" | Snapshot table: Luxor, Kaggle, Modal, Freestyle, Sandscale (Nebius: application rejected, no credits) |
 | "Run this: ` ```python … ``` `" | Opens a 1 vCPU / 2 GiB Luxor Sandbox, runs the snippet (60s cap), returns stdout/stderr/exit code, closes the sandbox |
-| Anything else about credits | LLM reasoning on Nebius Token Factory open models (ASI:One fallback) |
+| Anything else about credits | LLM reasoning on ASI:One |
 
 Safety: user code **only** ever runs inside an isolated Luxor Sandbox —
 never on the agent host. Fixed small size, hard timeout, code-length cap,
@@ -30,27 +30,28 @@ ASI:One chat ──Agent Chat Protocol──▶ Quota Steward (uAgents, mailbox)
                     ┌─────────────────────┼──────────────────────┐
                     ▼                     ▼                      ▼
              core.py (pure)        llm.py                 sandbox_tool.py
-             intent parser         Nebius Token Factory   Luxor Sandbox
-             cost calculator       (open models)          1C/2G, 60s cap,
-             free-tier table       └─ ASI:One fallback    always closed
+             intent parser         ASI:One                Luxor Sandbox
+             cost calculator       (reasoning)            1C/2G, 60s cap,
+             free-tier table                              always closed
 ```
 
 - `quota_steward/core.py` — pure, testable logic: pricing, parser, answers.
 - `quota_steward/llm.py` — OpenAI-compatible client (stdlib only).
 - `quota_steward/sandbox_tool.py` — Luxor execution with safety caps.
-- `agent.py` — uAgents agent + Agent Chat Protocol handler.
+- `agent.py` — uAgents agent + Agent Chat Protocol handler (local/mailbox).
+- `hosted_agent.py` — single-file build for Agentverse Hosted Agents (paste into the hosted editor; ASI variables injected by Agentverse, set `LUXOR_API_KEY` in its environment).
 
-## Three challenges, one project
+## Challenges, one project
 
 | Challenge | How Quota Steward satisfies it |
 | --- | --- |
 | **Fetch.ai — "Get your agent hired"** (main) | uAgents agent speaking the Agent Chat Protocol, mailbox-ready for Agentverse, discoverable and chat-able from ASI:One; keywords: quota, cloud credits, sandbox, cost |
-| **Nebius — "Run it on open models"** (Power-Up) | Reasoning runs on Nebius Token Factory open models (`api.tokenfactory.nebius.com/v1`, model env-configurable); public GitHub repo (this one) |
+| **Nebius — "Run it on open models"** (Power-Up) | Not pursued: the Nebius Builder Program application was rejected on 2026-12-15, so no Nebius credits/inference are available; reasoning runs on ASI:One instead |
 | **Luxor — "Give your agent a computer"** (Power-Up) | The agent literally gets a computer: every run request provisions a real Luxor Sandbox, executes, reports, and tears it down |
 
-Graceful degradation: no Nebius key yet → ASI:One model; no LLM key at
-all → deterministic rule-based answers; no Luxor key → clear
-"not configured" message instead of a crash.
+Graceful degradation: no ASI:One key → deterministic rule-based
+answers; no Luxor key → clear "not configured" message instead of
+a crash.
 
 ## Setup
 
@@ -65,8 +66,7 @@ python agent.py
 Keys (all optional, agent degrades gracefully):
 
 - `LUXOR_API_KEY` — Luxor workspace key (`lx_…`) for sandbox runs
-- `NEBIUS_API_KEY` / `NEBIUS_MODEL` — Token Factory reasoning
-- `ASI1_API_KEY` / `ASI1_MODEL` — ASI:One fallback reasoning
+- `ASI1_API_KEY` / `ASI1_MODEL` / `ASI1_BASE_URL` — ASI:One reasoning (injected by Agentverse for hosted agents)
 - `AGENTVERSE_API_KEY` + `AGENT_SEED` — mailbox mode for ASI:One discovery
 
 ## Demo prompts

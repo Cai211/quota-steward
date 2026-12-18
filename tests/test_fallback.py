@@ -10,10 +10,10 @@ def test_no_keys_llm_fallback(monkeypatch):
     assert llm_answer("hello") is None
 
 
-def test_nebius_preferred_over_asi1(monkeypatch):
-    monkeypatch.setenv("NEBIUS_API_KEY", "test-nebius")
+def test_asi1_is_reasoning_provider(monkeypatch):
+    # Nebius application was rejected 2026-12-15; ASI:One is the provider.
     monkeypatch.setenv("ASI1_API_KEY", "test-asi1")
-    assert configured_provider()["name"] == "Nebius Token Factory"
+    assert configured_provider()["name"] == "ASI:One"
 
 
 def test_sandbox_not_configured(monkeypatch):

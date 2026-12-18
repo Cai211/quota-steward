@@ -3,8 +3,8 @@
 Merry Shipmas mapping:
 - Fetch.ai main challenge: uAgents + Agent Chat Protocol, mailbox-ready,
   discoverable and chat-able from ASI:One.
-- Nebius Power-Up: reasoning on Nebius Token Factory open models
-  (ASI:One model as fallback while Nebius review is pending).
+- Reasoning: ASI:One model. (Nebius Builder Program application was
+  rejected 2026-12-15, so no Nebius credits/inference are used.)
 - Luxor Power-Up: real execution in a Luxor Sandbox, closed after each run.
 
 Run:  python agent.py            (local; mailbox if AGENTVERSE_API_KEY set)

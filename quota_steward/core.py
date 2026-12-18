@@ -64,10 +64,10 @@ FREE_TIERS: list[dict] = [
     },
     {
         "name": "Nebius Builder Program (Merry Shipmas)",
-        "offer": "$25 AI Cloud + $25 Token Factory + $25 Tavily",
-        "unit": "credits after application review",
-        "best_for": "open-model inference + GPU cloud",
-        "source": "Nebius Builder Program page, applied 2026-12-13",
+        "offer": "application rejected 2026-12-15 — no credits provided",
+        "unit": "not available to this project",
+        "best_for": "n/a (reasoning runs on ASI:One instead)",
+        "source": "Nebius rejection email 2026-12-15 (applied 2026-12-13)",
     },
     {
         "name": "Freestyle",

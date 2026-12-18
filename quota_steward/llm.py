@@ -1,9 +1,11 @@
-"""LLM reasoning via OpenAI-compatible APIs.
+"""LLM reasoning via the ASI:One OpenAI-compatible API.
 
-Primary: Nebius Token Factory (open models) — Nebius Power-Up.
-Fallback: ASI:One — keeps the agent useful if Nebius review is pending.
-No key configured -> returns None and the caller uses rule-based answers.
-Keys come from the environment only; never logged.
+ASI:One is the reasoning provider. (The Nebius Builder Program
+application was rejected on 2026-12-15, so Nebius Token Factory is
+not used.) No key configured -> returns None and the caller uses
+rule-based answers. Keys come from the environment only; never logged.
+On Agentverse Hosted Agents, ASI1_API_KEY / ASI1_BASE_URL are injected
+by the platform.
 """
 from __future__ import annotations
 
@@ -13,14 +15,6 @@ import urllib.error
 import urllib.request
 
 PROVIDERS = [
-    {
-        "name": "Nebius Token Factory",
-        "base_url_env": "NEBIUS_BASE_URL",
-        "base_url": "https://api.tokenfactory.nebius.com/v1/",
-        "key_env": "NEBIUS_API_KEY",
-        "model_env": "NEBIUS_MODEL",
-        "default_model": "meta-llama/Llama-3.3-70B-Instruct",
-    },
     {
         "name": "ASI:One",
         "base_url_env": "ASI1_BASE_URL",
@@ -47,7 +41,7 @@ def configured_provider() -> dict | None:
 
 
 def llm_answer(user_text: str, context: str = "", timeout: float = 30.0) -> str | None:
-    """Return an LLM answer, or None if no provider is configured/reachable."""
+    """Return an LLM answer, or None if ASI:One is not configured/reachable."""
     provider = configured_provider()
     if provider is None:
         return None
