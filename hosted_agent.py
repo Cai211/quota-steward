@@ -11,7 +11,6 @@ Paste this whole file into the Agentverse hosted-agent editor.
 - No keys in this file; everything comes from the environment.
   Without keys it degrades to deterministic rule-based answers.
 """
-from __future__ import annotations
 
 import json
 import os
@@ -361,7 +360,7 @@ def run_in_sandbox(code: str, timeout_s: int = DEFAULT_TIMEOUT_S) -> str:
             parts.append(f"Timed out after {timeout_s}s.")
         return "\n".join(parts)
     except Exception as exc:  # never leak keys/stack traces to the user
-        return f"Sandbox run failed ({type(exc).__name__}). Try again or simplify the snippet."
+        return f"Sandbox run failed ({type(exc).__name__}: {str(exc)[:300]}). Try again or simplify the snippet."
     finally:
         if sandbox is not None:
             for closer in ("terminate", "close"):
