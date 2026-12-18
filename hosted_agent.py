@@ -347,8 +347,8 @@ def run_in_sandbox(code: str, timeout_s: int = DEFAULT_TIMEOUT_S) -> str:
         result = sandbox.exec(
             "python3", "-c", code, timeout=timeout_s, max_output_bytes=64_000
         )
-        out = (result.stdout or "").strip()
-        err = (result.stderr or "").strip()
+        out = result.stdout.decode("utf-8","replace").strip() if isinstance(result.stdout, bytes) else (result.stdout or "").strip()
+        err = result.stderr.decode("utf-8","replace").strip() if isinstance(result.stderr, bytes) else (result.stderr or "").strip()
         parts = [f"Ran in Luxor Sandbox (1 vCPU / 2 GiB), exit code {result.exit_code}."]
         if out:
             parts.append("stdout:\n" + out[:MAX_OUTPUT_CHARS])
