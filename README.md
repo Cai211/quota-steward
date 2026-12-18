@@ -94,7 +94,7 @@ parsing, free-tier table, and no-key fallbacks.
      3. Sandbox run + output
      4. Luxor billing page showing sandbox usage -->
 
-_Placeholder — screenshots to be added after Agentverse registration._
+Live on Agentverse: [@quota-steward](https://agentverse.ai/marketplace?search=quota-steward) (Active, ASI Available, hosted). Agent address: `agent1qw02937np8ygpc7yt542eqhyukka5ay0slheuhvkkh579szv3827su0qsk7`. Verified 2026-12-18: cost answer ($150 ≈ 906 h at 2 vCPU/4 GiB), free-tier comparison, and Luxor Sandbox runs (`print(6*7)` → stdout 42, exit 0).
 
 ## Pricing sources
 
